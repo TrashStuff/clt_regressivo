@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>45 dias • presencial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FAF8F5;
+      --white: #FFFFFF;
+      --rose-pale: #FDEEF2;
+      --rose-soft: #F5D0DC;
+      --rose-mid: #E8B4C4;
+      --rose-deep: #C98EA0;
+      --lavender-pale: #EFE9F7;
+      --lavender-mid: #C4B4DC;
+      --sage-pale: #E8F2E8;
+      --sage-mid: #A8C8A8;
+      --text-dark: #3A2D35;
+      --text-mid: #8C7882;
+      --text-light: #C0B0BC;
+      --shadow: 0 4px 24px rgba(80,50,70,0.07);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--cream);
+      font-family: 'Jost', sans-serif;
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 40px 16px 60px;
+      overflow-x: hidden;
+    }
+
+    /* ——— HEADER ——— */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      font-weight: 200;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+
+    .big-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(80px, 25vw, 140px);
+      line-height: 0.9;
+      color: var(--text-dark);
+      letter-spacing: -2px;
+    }
+
+    /* Adicionado espaçamento extra aqui */
+    .big-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: 20px;
+      color: var(--text-mid);
+      margin-top: 15px; 
+      letter-spacing: 0.5px;
+    }
+
+    .progress-wrap {
+      max-width: 240px;
+      margin: 24px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: var(--rose-soft);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--rose-deep);
+      border-radius: 100px;
+      transition: width 0.8s ease-out;
+      width: 0%;
+    }
+
+    .progress-pct {
+      font-size: 11px;
+      color: var(--text-light);
+      min-width: 30px;
+    }
+
+    /* ——— CALENDARS ——— */
+    .calendars {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .month-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .month-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      text-align: center;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 8px;
+    }
+
+    .wday {
+      text-align: center;
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 13px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .day-cell.ghost { opacity: 0; }
+    .day-cell.out-range { opacity: 0.2; }
+    .day-cell.rest { background: var(--lavender-pale); color: var(--lavender-mid); }
+    .day-cell.work { background: var(--rose-pale); color: var(--text-dark); cursor: pointer; }
+    .day-cell.past { background: var(--sage-pale); color: var(--sage-mid); }
+    .day-cell.marked { background: var(--rose-soft); color: var(--rose-deep); }
+
+    .scratch {
+      position: absolute;
+      top: 50%; left: 10%;
+      height: 1.5px; width: 0%;
+      background: var(--rose-deep);
+      transform: rotate(-10deg);
+      pointer-events: none;
+    }
+    .day-cell.marked .scratch { width: 80%; }
+
+    .day-cell.today {
+      outline: 2px solid var(--rose-mid);
+      font-weight: 600;
+    }
+
+    /* ——— MOBILE ADAPTATION ——— */
+    @media (max-width: 480px) {
+      body { padding: 32px 12px 40px; }
+      .header { margin-bottom: 30px; }
+      .month-card { padding: 20px 16px; }
+      .big-label { font-size: 18px; }
+    }
+
+    .message-area { text-align: center; margin-top: 32px; min-height: 24px; }
+    .message-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--text-mid);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .message-text.show { opacity: 1; }
+
+    .burst-container { position: fixed; pointer-events: none; z-index: 999; top: 0; left: 0; }
+    .particle { position: absolute; border-radius: 50%; animation: p-fly 0.6s ease-out forwards; }
+    @keyframes p-fly { 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">dias presenciais restantes</div>
+  <div class="big-num" id="num">—</div>
+  <div class="big-label" id="label">de <span id="total-label">—</span> dias úteis</div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-pct" id="pct">0%</div>
+  </div>
+</div>
+
+<div class="calendars" id="calendars"></div>
+
+<div class="message-area">
+  <span class="message-text" id="msg"></span>
+</div>
+
+<div class="burst-container" id="burst-container"></div>
+
+<script>
+const START_DATE = new Date(2026, 3, 8); 
+const TOTAL_CALENDAR_DAYS = 45;
+const NATIONAL_HOLIDAYS = { '2026-04-21': 'Tiradentes', '2026-05-01': 'Dia do Trabalho' };
+const MESSAGES = ["um a menos. ✦", "vai passar.", "cada risco conta.", "orgulho de você.", "quase lá...", "home office logo ali."];
+
+const END_DATE = new Date(START_DATE);
+END_DATE.setDate(END_DATE.getDate() + TOTAL_CALENDAR_DAYS - 1);
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+let marked = new Set(JSON.parse(localStorage.getItem('presencial-marked') || '[]'));
+
+function isRestDay(d) { return d.getDay() === 0 || NATIONAL_HOLIDAYS[dateKey(d)]; }
+function isInRange(d) {
+  const t = d.getTime();
+  return t >= new Date(START_DATE).setHours(0,0,0,0) && t <= new Date(END_DATE).setHours(0,0,0,0);
+}
+
+function countStats() {
+  const today = new Date().setHours(0,0,0,0);
+  let total = 0, done = 0;
+  for (let d = new Date(START_DATE); d <= END_DATE; d.setDate(d.getDate()+1)) {
+    if (!isRestDay(d)) {
+      total++;
+      if (marked.has(dateKey(d)) || d.getTime() < today) done++;
+    }
+  }
+  return { total, remaining: total - done, pct: Math.round((done/total)*100) };
+}
+
+function updateUI() {
+  const stats = countStats();
+  document.getElementById('num').textContent = stats.remaining;
+  document.getElementById('total-label').textContent = stats.total;
+  document.getElementById('progress').style.width = stats.pct + '%';
+  document.getElementById('pct').textContent = stats.pct + '%';
+}
+
+function burst(x, y) {
+  const container = document.getElementById('burst-container');
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (i / 10) * Math.PI * 2;
+    const dist = 30 + Math.random() * 20;
+    p.style.cssText = `left:${x}px; top:${y}px; width:6px; height:6px; background:#C98EA0; --tx:${Math.cos(angle)*dist}px; --ty:${Math.sin(angle)*dist}px;`;
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 600);
+  }
+}
+
+function toggleDay(key, cell, e) {
+  if (marked.has(key)) {
+    marked.delete(key);
+  } else {
+    marked.add(key);
+    burst(e.clientX, e.clientY);
+    const msg = document.getElementById('msg');
+    msg.textContent = MESSAGES[Math.floor(Math.random()*MESSAGES.length)];
+    msg.classList.add('show');
+    setTimeout(() => msg.classList.remove('show'), 2000);
+  }
+  localStorage.setItem('presencial-marked', JSON.stringify([...marked]));
+  renderCalendars();
+  updateUI();
+}
+
+function renderCalendars() {
+  const container = document.getElementById('calendars');
+  container.innerHTML = '';
+  [3, 4].forEach(m => {
+    const year = 2026;
+    const card = document.createElement('div');
+    card.className = 'month-card';
+    const monthName = new Intl.DateTimeFormat('pt-BR', {month:'long'}).format(new Date(year, m));
+    card.innerHTML = `<div class="month-title">${monthName} ${year}</div><div class="weekdays-row"></div><div class="days-grid"></div>`;
+    
+    const days = ['D','S','T','Q','Q','S','S'];
+    days.forEach(d => card.querySelector('.weekdays-row').innerHTML += `<div class="wday">${d}</div>`);
+    
+    const firstDay = new Date(year, m, 1).getDay();
+    const grid = card.querySelector('.days-grid');
+    for(let i=0; i<firstDay; i++) grid.innerHTML += `<div class="day-cell ghost"></div>`;
+    
+    for(let d=1; d <= new Date(year, m+1, 0).getDate(); d++) {
+      const date = new Date(year, m, d);
+      const key = dateKey(date);
+      const today = new Date().setHours(0,0,0,0);
+      let cls = 'day-cell';
+      
+      if (!isInRange(date)) cls += ' out-range';
+      else if (isRestDay(date)) cls += ' rest';
+      else if (marked.has(key)) cls += ' marked';
+      else if (date.getTime() < today) cls += ' past';
+      else cls += ' work';
+      
+      if (date.getTime() === today) cls += ' today';
+      
+      const cell = document.createElement('div');
+      cell.className = cls;
+      cell.innerHTML = `<span>${d}</span><div class="scratch"></div>`;
+      if (cls.includes('work') || cls.includes('marked')) cell.onclick = (e) => toggleDay(key, cell, e);
+      grid.appendChild(cell);
+    }
+    container.appendChild(card);
+  });
+}
+
+renderCalendars();
+updateUI();
+</script>
+</body>
+</html>
